@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Chess",
+    "slug": "chess_app_ui",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/custom-icon.jpg",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.apk007.chess_app_ui"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d9775fe8-9347-4493-b606-9661f5f993cb"
+      }
+    }
+  }
+}
