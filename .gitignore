@@ -1,0 +1,14 @@
+# Datasets and Archives
+*.zst
+*.parquet
+*.db
+lichess.org open database_files/
+lichess.org open database.html
+
+# Python
+venv/
+__pycache__/
+
+# Node / React Native (in subfolder)
+node_modules/
+.expo/
