@@ -2,6 +2,7 @@
 *.zst
 *.parquet
 *.db
+!chess_app_ui/assets/chess_app_data.db
 lichess.org open database_files/
 lichess.org open database.html
 

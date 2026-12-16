@@ -11,7 +11,7 @@ module.exports = (() => {
   };
   config.resolver = {
     ...resolver,
-    assetExts: [...resolver.assetExts.filter((ext) => ext !== 'svg'), 'txt'],
+    assetExts: [...resolver.assetExts.filter((ext) => ext !== 'svg'), 'txt', 'db'],
     sourceExts: [...resolver.sourceExts, 'svg'],
     extraNodeModules: {
       fs: require.resolve('./empty-module.js'),

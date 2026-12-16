@@ -8,6 +8,13 @@ import PuzzleScreen from './screens/PuzzleScreen';
 import OpeningsScreen from './screens/OpeningsScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import AnalysisScreen from './screens/AnalysisScreen';
+import VisualizationHubScreen from './screens/VisualizationHubScreen';
+import BlindPuzzleScreen from './screens/BlindPuzzleScreen';
+import CoordinateTrainerScreen from './screens/CoordinateTrainerScreen';
+import PositionReconstructionScreen from './screens/PositionReconstructionScreen';
+import PgnReplayScreen from './screens/PgnReplayScreen';
+import VisualizationProfileScreen from './screens/VisualizationProfileScreen';
+import PlayFromMiddleScreen from './screens/PlayFromMiddleScreen';
 
 import { getDbConnection } from './utils/db';
 
@@ -22,7 +29,7 @@ export default function App() {
         const database = await getDbConnection();
         setDb(database);
       } catch (e) {
-        console.error("Failed to load DB:", e);
+        console.error('Failed to load DB:', e);
       }
     }
     initDB();
@@ -30,20 +37,23 @@ export default function App() {
 
   if (!db) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#0000ff" />
-        <Text style={{ marginTop: 10 }}>Loading offline database...</Text>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#121212' }}>
+        <ActivityIndicator size="large" color="#739552" />
+        <Text style={{ marginTop: 10, color: '#fff' }}>Loading offline database...</Text>
       </View>
     );
   }
 
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home" screenOptions={{
-        headerStyle: { backgroundColor: '#212121' },
-        headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: 'bold' }
-      }}>
+      <Stack.Navigator
+        initialRouteName="Home"
+        screenOptions={{
+          headerStyle: { backgroundColor: '#212121' },
+          headerTintColor: '#fff',
+          headerTitleStyle: { fontWeight: 'bold' },
+        }}
+      >
         <Stack.Screen name="Home">
           {(props) => <HomeScreen {...props} db={db} />}
         </Stack.Screen>
@@ -56,6 +66,27 @@ export default function App() {
         <Stack.Screen name="Analysis" component={AnalysisScreen} />
         <Stack.Screen name="Profile">
           {(props) => <ProfileScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="Visualization" options={{ title: 'Visualization Hub' }}>
+          {(props) => <VisualizationHubScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="BlindPuzzle" options={{ title: 'Blind Puzzle Mode' }}>
+          {(props) => <BlindPuzzleScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="CoordinateTrainer" options={{ title: 'Coordinate Trainer' }}>
+          {(props) => <CoordinateTrainerScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="PositionReconstruction" options={{ title: 'Position Reconstruction' }}>
+          {(props) => <PositionReconstructionScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="PgnReplay" options={{ title: 'PGN-Only Replay' }}>
+          {(props) => <PgnReplayScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="VisualizationProfile" options={{ title: 'Visualization Stats' }}>
+          {(props) => <VisualizationProfileScreen {...props} />}
+        </Stack.Screen>
+        <Stack.Screen name="PlayFromMiddle" options={{ title: 'Play from Middle' }}>
+          {(props) => <PlayFromMiddleScreen {...props} db={db} />}
         </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>

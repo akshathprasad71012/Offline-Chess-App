@@ -11,6 +11,14 @@ export default function AnalysisScreen({ route }) {
   const [evaluation, setEvaluation] = useState('0.00');
   const [bestMove, setBestMove] = useState('');
   const [fen, setFen] = useState(chess.fen());
+  const [engineElo, setEngineElo] = useState('max');
+
+  const ENGINE_LEVELS = [
+    { key: 'max', label: 'Max' },
+    { key: 2200, label: '2200' },
+    { key: 1800, label: '1800' },
+    { key: 1500, label: '1500' },
+  ];
 
   useEffect(() => {
     if (initialFen) {
@@ -78,6 +86,22 @@ export default function AnalysisScreen({ route }) {
       <ChessboardComponent board={board} onMove={handleMove} orientation="w" allowBoth={true} />
 
       <View style={styles.controls}>
+        <View style={styles.levelRow}>
+          <Text style={styles.levelLabel}>Stockfish Level:</Text>
+          <View style={styles.levelChips}>
+            {ENGINE_LEVELS.map((lvl) => (
+              <Pressable
+                key={String(lvl.key)}
+                style={[styles.levelChip, engineElo === lvl.key && styles.levelChipActive]}
+                onPress={() => setEngineElo(lvl.key)}
+              >
+                <Text style={[styles.levelChipText, engineElo === lvl.key && styles.levelChipTextActive]}>
+                  {lvl.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
         <Pressable style={styles.btn} onPress={resetBoard}>
           <Text style={styles.btnText}>Reset Board</Text>
         </Pressable>
@@ -88,7 +112,8 @@ export default function AnalysisScreen({ route }) {
         onEval={setEvaluation} 
         onBestMove={setBestMove}
         isGameOver={chess.isGameOver()} 
-        turn={chess.turn()} 
+        turn={chess.turn()}
+        elo={engineElo}
       />
     </View>
   );
@@ -121,8 +146,43 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   controls: {
-    marginTop: 30,
-    width: '80%',
+    marginTop: 20,
+    width: '90%',
+  },
+  levelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  levelLabel: {
+    color: '#bbb',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  levelChips: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  levelChip: {
+    backgroundColor: '#242424',
+    paddingVertical: 6,
+    paddingHorizontal: 11,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+  },
+  levelChipActive: {
+    backgroundColor: '#739552',
+    borderColor: '#8fb36b',
+  },
+  levelChipText: {
+    color: '#ccc',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  levelChipTextActive: {
+    color: '#fff',
   },
   btn: {
     backgroundColor: '#333',

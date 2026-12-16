@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useStore } from '../store/useStore';
 
 export default function ProfileScreen({ navigation }) {
-  const { userRating, puzzleHistory, bookmarkedOpenings } = useStore();
+  const { userRating, puzzleHistory, bookmarkedOpenings, playFromMiddleHistory } = useStore();
 
   return (
     <ScrollView style={styles.container}>
@@ -12,14 +12,48 @@ export default function ProfileScreen({ navigation }) {
         <Text style={styles.rating}>Elo Rating: {userRating}</Text>
       </View>
 
+      <Pressable style={styles.vizCardBtn} onPress={() => navigation.navigate('Visualization')}>
+        <Text style={styles.vizCardTitle}>🧠 Chess Visualization Hub</Text>
+        <Text style={styles.vizCardSub}>View blindfold ratings, streaks & drill metrics ›</Text>
+      </Pressable>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Play from Middle History</Text>
+        {!playFromMiddleHistory || playFromMiddleHistory.length === 0 ? (
+          <Text style={styles.emptyText}>No middlegame/endgame sessions played yet.</Text>
+        ) : (
+          playFromMiddleHistory.slice(0, 8).map((item, i) => (
+            <Pressable
+              key={i}
+              style={styles.historyRow}
+              onPress={() => navigation.navigate('PlayFromMiddle', { revisitEntry: item })}
+            >
+              <View style={{ flex: 1, paddingRight: 10 }}>
+                <Text style={styles.historyText} numberOfLines={1}>
+                  {item.category} • vs SF {item.targetElo} ({item.bestOutcome})
+                </Text>
+                {!!item.openingName && (
+                  <Text style={styles.ecoText} numberOfLines={1}>
+                    {item.openingName}
+                  </Text>
+                )}
+              </View>
+              <Text style={[styles.historyStatus, item.positive ? styles.won : styles.lost]}>
+                {item.positive ? 'Positive' : 'Negative'}
+              </Text>
+            </Pressable>
+          ))
+        )}
+      </View>
+
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Recent Puzzles</Text>
         {puzzleHistory.length === 0 ? (
           <Text style={styles.emptyText}>No puzzles played yet.</Text>
         ) : (
           puzzleHistory.slice(0, 5).map((p, i) => (
-            <Pressable 
-              key={i} 
+            <Pressable
+              key={i}
               style={styles.historyRow}
               onPress={() => navigation.navigate('Puzzles', { initialPuzzle: p, replay: true })}
             >
@@ -38,8 +72,8 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.emptyText}>No bookmarked openings.</Text>
         ) : (
           bookmarkedOpenings.map((o, i) => (
-            <Pressable 
-              key={i} 
+            <Pressable
+              key={i}
               style={styles.openingRow}
               onPress={() => navigation.navigate('Openings', { initialUci: o.uci })}
             >
@@ -72,6 +106,24 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: '#739552',
     marginTop: 10,
+  },
+  vizCardBtn: {
+    backgroundColor: '#1c1c1e',
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#4361ee',
+  },
+  vizCardTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  vizCardSub: {
+    color: '#aaa',
+    fontSize: 12,
+    marginTop: 4,
   },
   section: {
     marginBottom: 30,

@@ -5,12 +5,20 @@ export default function HomeScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Offline Chess</Text>
-      
+
       <View style={styles.menu}>
         <Pressable style={styles.btn} onPress={() => navigation.navigate('Puzzles')}>
           <Text style={styles.btnText}>Play Puzzles</Text>
         </Pressable>
-        
+
+        <Pressable style={[styles.btn, styles.middleBtn]} onPress={() => navigation.navigate('PlayFromMiddle')}>
+          <Text style={styles.btnText}>♟️ Play from Middle</Text>
+        </Pressable>
+
+        <Pressable style={[styles.btn, styles.vizBtn]} onPress={() => navigation.navigate('Visualization')}>
+          <Text style={styles.btnText}>🧠 Chess Visualization</Text>
+        </Pressable>
+
         <Pressable style={styles.btn} onPress={() => navigation.navigate('Openings')}>
           <Text style={styles.btnText}>Openings Explorer</Text>
         </Pressable>
@@ -38,7 +46,7 @@ const styles = StyleSheet.create({
     fontSize: 40,
     fontWeight: 'bold',
     color: '#fff',
-    marginBottom: 50,
+    marginBottom: 40,
   },
   menu: {
     width: '80%',
@@ -47,12 +55,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#739552',
     padding: 15,
     borderRadius: 8,
-    marginVertical: 10,
+    marginVertical: 8,
     alignItems: 'center',
+  },
+  vizBtn: {
+    backgroundColor: '#4361ee',
+    borderColor: '#4895ef',
+    borderWidth: 1,
+  },
+  middleBtn: {
+    backgroundColor: '#2d6a4f',
+    borderColor: '#52b788',
+    borderWidth: 1,
   },
   btnText: {
     color: '#fff',
     fontSize: 18,
     fontWeight: '600',
-  }
+  },
 });
