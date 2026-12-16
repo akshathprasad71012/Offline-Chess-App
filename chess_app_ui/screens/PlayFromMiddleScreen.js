@@ -14,6 +14,7 @@ import ChessboardComponent from '../components/Chessboard';
 import StockfishWebView from '../components/StockfishWebView';
 import { getRandomMiddlePosition } from '../utils/db';
 import { useStore } from '../store/useStore';
+import { classifyPlayResult, getHistoryEntryGrade, GRADE_META } from '../utils/playFromMiddleStats';
 
 const CATEGORIES = [
   { key: 'all', label: 'All' },
@@ -180,8 +181,9 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
     setEnginePhase('done');
 
     const targetOutcome = overrideOutcome || baselineInfo.bestOutcome || 'drawish';
-    const positive = evaluateAchieved(targetOutcome, gameResult);
-    setGameOutcome({ gameResult, positive, reason });
+    const grade = classifyPlayResult(targetOutcome, gameResult);
+    const positive = grade === 'brilliant' || grade === 'best';
+    setGameOutcome({ gameResult, grade, positive, reason });
 
     if (positionMeta) {
       recordPlayFromMiddleResult({
@@ -194,6 +196,7 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
         baselineMate: baselineInfo.mate,
         targetElo: selectedElo,
         gameResult,
+        grade,
         positive,
         openingName: positionMeta.openingName,
         eco: positionMeta.eco,
@@ -318,20 +321,23 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
     enginePhase === 'play' && !gameOutcome && !chess.isGameOver() && chess.turn() !== playerColor;
 
   const filteredHistory = (playFromMiddleHistory || []).filter((item) => {
-    if (historyFilter === 'positive') return item.positive;
-    if (historyFilter === 'negative') return !item.positive;
-    return true;
+    if (historyFilter === 'all') return true;
+    return getHistoryEntryGrade(item) === historyFilter;
   });
 
-  const positiveCount = (playFromMiddleHistory || []).filter((h) => h.positive).length;
+  const positiveCount = (playFromMiddleHistory || []).filter((h) => {
+    const g = getHistoryEntryGrade(h);
+    return g === 'brilliant' || g === 'best';
+  }).length;
   const totalCount = (playFromMiddleHistory || []).length;
+  const activeOutcomeMeta = gameOutcome ? GRADE_META[gameOutcome.grade] || GRADE_META.wrong : null;
 
   return (
     <View style={styles.container}>
       {/* Top Tabs */}
       <View style={styles.tabRow}>
         <Pressable style={[styles.tabBtn, tab === 'play' && styles.tabBtnActive]} onPress={() => setTab('play')}>
-          <Text style={[styles.tabText, tab === 'play' && styles.tabTextActive]}>Play Position</Text>
+          <Text style={[styles.tabText, tab === 'play' && styles.tabTextActive]}>Play</Text>
         </Pressable>
         <Pressable
           style={[styles.tabBtn, tab === 'history' && styles.tabBtnActive]}
@@ -340,6 +346,12 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
           <Text style={[styles.tabText, tab === 'history' && styles.tabTextActive]}>
             History ({positiveCount}/{totalCount})
           </Text>
+        </Pressable>
+        <Pressable
+          style={styles.tabBtn}
+          onPress={() => navigation.navigate('PlayFromMiddleStats')}
+        >
+          <Text style={styles.tabText}>Level Stats</Text>
         </Pressable>
       </View>
 
@@ -434,15 +446,15 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
           </View>
 
           {/* Status / Result Banner */}
-          {gameOutcome ? (
+          {gameOutcome && activeOutcomeMeta ? (
             <View
               style={[
                 styles.resultCard,
-                gameOutcome.positive ? styles.resultPositive : styles.resultNegative,
+                { backgroundColor: activeOutcomeMeta.bg, borderColor: activeOutcomeMeta.border },
               ]}
             >
-              <Text style={styles.resultBadge}>
-                {gameOutcome.positive ? 'POSITIVE RESULT' : 'NEGATIVE RESULT'}
+              <Text style={[styles.resultBadge, { color: activeOutcomeMeta.color }]}>
+                {activeOutcomeMeta.badge}
               </Text>
               <Text style={styles.resultReason}>{gameOutcome.reason}</Text>
               <Text style={styles.resultSub}>
@@ -511,8 +523,9 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
             <View style={styles.historyFilterRow}>
               {[
                 { key: 'all', label: 'All' },
-                { key: 'positive', label: 'Positive' },
-                { key: 'negative', label: 'Negative' },
+                { key: 'brilliant', label: 'Brilliant!' },
+                { key: 'best', label: 'Best' },
+                { key: 'wrong', label: 'Wrong' },
               ].map((f) => (
                 <Pressable
                   key={f.key}
@@ -546,43 +559,51 @@ export default function PlayFromMiddleScreen({ route, navigation, db }) {
                 No games played yet. Play a position to the end to save it here and revisit anytime.
               </Text>
             ) : (
-              filteredHistory.map((item, idx) => (
-                <Pressable
-                  key={`${item.date}-${idx}`}
-                  style={styles.historyCard}
-                  onPress={() => {
-                    if (item.targetElo && ELO_OPTIONS.includes(item.targetElo)) {
-                      setSelectedElo(item.targetElo);
-                    }
-                    loadPosition(item);
-                  }}
-                >
-                  <View style={styles.historyCardTop}>
-                    <Text style={styles.historyTitle}>
-                      {CATEGORY_LABELS[item.category] || 'Position'} • {item.playerColor === 'w' ? 'White' : 'Black'} vs
-                      SF {item.targetElo}
-                    </Text>
-                    <Text style={[styles.historyBadge, item.positive ? styles.badgePos : styles.badgeNeg]}>
-                      {item.positive ? 'POSITIVE' : 'NEGATIVE'}
-                    </Text>
-                  </View>
+              filteredHistory.map((item, idx) => {
+                const gradeMeta = GRADE_META[getHistoryEntryGrade(item)] || GRADE_META.wrong;
+                return (
+                  <Pressable
+                    key={`${item.date}-${idx}`}
+                    style={styles.historyCard}
+                    onPress={() => {
+                      if (item.targetElo && ELO_OPTIONS.includes(item.targetElo)) {
+                        setSelectedElo(item.targetElo);
+                      }
+                      loadPosition(item);
+                    }}
+                  >
+                    <View style={styles.historyCardTop}>
+                      <Text style={styles.historyTitle}>
+                        {CATEGORY_LABELS[item.category] || 'Position'} • {item.playerColor === 'w' ? 'White' : 'Black'} vs
+                        SF {item.targetElo}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.historyBadge,
+                          { backgroundColor: gradeMeta.bg, color: gradeMeta.color },
+                        ]}
+                      >
+                        {gradeMeta.badge}
+                      </Text>
+                    </View>
 
-                  {!!item.openingName && (
-                    <Text style={styles.historyOpening} numberOfLines={1}>
-                      {item.eco ? `${item.eco} • ` : ''}
-                      {item.openingName}
-                    </Text>
-                  )}
+                    {!!item.openingName && (
+                      <Text style={styles.historyOpening} numberOfLines={1}>
+                        {item.eco ? `${item.eco} • ` : ''}
+                        {item.openingName}
+                      </Text>
+                    )}
 
-                  <View style={styles.historyCardBottom}>
-                    <Text style={styles.historyMeta}>
-                      Start Eval: {formatEvalText(item.baselineCp, item.baselineMate)} ({item.bestOutcome}) • Result:{' '}
-                      {item.gameResult?.toUpperCase()}
-                    </Text>
-                    <Text style={styles.revisitLink}>Replay ›</Text>
-                  </View>
-                </Pressable>
-              ))
+                    <View style={styles.historyCardBottom}>
+                      <Text style={styles.historyMeta}>
+                        Start Eval: {formatEvalText(item.baselineCp, item.baselineMate)} ({item.bestOutcome}) • Result:{' '}
+                        {item.gameResult?.toUpperCase()}
+                      </Text>
+                      <Text style={styles.revisitLink}>Replay ›</Text>
+                    </View>
+                  </Pressable>
+                );
+              })
             )}
           </ScrollView>
         </View>

@@ -15,6 +15,7 @@ import PositionReconstructionScreen from './screens/PositionReconstructionScreen
 import PgnReplayScreen from './screens/PgnReplayScreen';
 import VisualizationProfileScreen from './screens/VisualizationProfileScreen';
 import PlayFromMiddleScreen from './screens/PlayFromMiddleScreen';
+import PlayFromMiddleStatsScreen from './screens/PlayFromMiddleStatsScreen';
 
 import { getDbConnection } from './utils/db';
 
@@ -87,6 +88,9 @@ export default function App() {
         </Stack.Screen>
         <Stack.Screen name="PlayFromMiddle" options={{ title: 'Play from Middle' }}>
           {(props) => <PlayFromMiddleScreen {...props} db={db} />}
+        </Stack.Screen>
+        <Stack.Screen name="PlayFromMiddleStats" options={{ title: 'Play from Middle Stats' }}>
+          {(props) => <PlayFromMiddleStatsScreen {...props} />}
         </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
